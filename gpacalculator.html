@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGPA Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 900px;
+    }
+    h2, h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #2d3436;
+    }
+    .table-wrapper {
+      overflow-x: auto; /* Enable scroll on small screens */
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+      min-width: 600px; /* Prevent columns from squishing */
+    }
+    table th, table td {
+      border: 1px solid #dcdde1;
+      padding: 8px;
+      text-align: center;
+      font-size: 14px;
+      white-space: nowrap; /* Prevent text wrapping */
+    }
+    select, input {
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #0984e3;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      width: 100%;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #74b9ff;
+    }
+    .result-box {
+      margin-top: 15px;
+      padding: 15px;
+      background: #dfe6e9;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #2d3436;
+      text-align: center;
+    }
+    .add-section {
+      margin-top: 25px;
+      padding: 15px;
+      border: 1px solid #dcdde1;
+      border-radius: 8px;
+      background: #f1f2f6;
+    }
+    .add-section input, .add-section select {
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 600px) {
+      h2, h3 {
+        font-size: 18px;
+      }
+      .result-box {
+        font-size: 16px;
+      }
+      button {
+        font-size: 14px;
+        padding: 10px;
+      }
+      table th, table td {
+        font-size: 12px;
+        padding: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>CGPA Calculator SEM4</h2>
+
+    <div class="table-wrapper">
+      <table id="subjectTable">
+        <tr>
+          <th>Code</th>
+          <th>Subject</th>
+          <th>Credit</th>
+          <th>Grade</th>
+        </tr>
+        <!-- Fixed 11 subjects -->
+        <tr><td>EBMA22011</td><td>STATISTICS FOR COMPUTER ENGINEERS</td><td>4</td><td><select id="s1"></select></td></tr>
+        <tr><td>EBCS22004</td><td>DESIGN AND ANALYSIS OF ALGORITHMS</td><td>3</td><td><select id="s2"></select></td></tr>
+        <tr><td>EBCS22005</td><td>OPERATING SYSTEM</td><td>3</td><td><select id="s3"></select></td></tr>
+        <tr><td>EBEC22ID2</td><td>MICROPROCESSOR & MICROCONTROLLERS</td><td>3</td><td><select id="s4"></select></td></tr>
+        <tr><td>EBCC22I04</td><td>INDIAN CONSTITUTION (Audit)</td><td>1</td><td><select id="s5"></select></td></tr>
+        <tr><td>EBEC22IL2</td><td>MICROPROCESSOR LAB</td><td>1</td><td><select id="s6"></select></td></tr>
+        <tr><td>EBCS22L03</td><td>ALGORITHMS LAB</td><td>1</td><td><select id="s7"></select></td></tr>
+        <tr><td>EBCS22L04</td><td>OPERATING SYSTEM LAB</td><td>1</td><td><select id="s8"></select></td></tr>
+        <tr><td>EBDS22ET4</td><td>DATA WAREHOUSING & BI</td><td>2</td><td><select id="s9"></select></td></tr>
+        <tr><td>EBCC22I06</td><td>SOFT SKILL I</td><td>1</td><td><select id="s10"></select></td></tr>
+        <tr><td>EBDS22I01</td><td>TECHNICAL SKILL</td><td>1</td><td><select id="s11"></select></td></tr>
+      </table>
+    </div>
+
+    <button onclick="calculateCGPA()">Calculate CGPA</button>
+    <div class="result-box" id="result">Your CGPA: --</div>
+
+    <!-- Add new subject section -->
+    <div class="add-section">
+      <h3>Add New Subject</h3>
+      <input type="text" id="newCode" placeholder="Subject Code">
+      <input type="text" id="newName" placeholder="Subject Name">
+      <input type="number" id="newCredit" placeholder="Credit" min="1">
+      <select id="newGrade">
+        <option value="H">H (10)</option>
+        <option value="S">S (9)</option>
+        <option value="A">A (8)</option>
+        <option value="B">B (7)</option>
+        <option value="C">C (6)</option>
+        <option value="F">F (0)</option>
+      </select>
+      <button onclick="addSubject()">Add Subject</button>
+    </div>
+  </div>
+
+  <script>
+    const gradePoints = { H: 10, S: 9, A: 8, B: 7, C: 6, F: 0 };
+    const credits = [4,3,3,3,1,1,1,1,2,1,1]; // default credits
+
+    // Fill grade dropdowns
+    function createGradeOptions() {
+      let options = "";
+      for (let key in gradePoints) {
+        options += `<option value="${key}">${key} (${gradePoints[key]})</option>`;
+      }
+      return options;
+    }
+    for (let i = 1; i <= 11; i++) {
+      document.getElementById("s"+i).innerHTML = createGradeOptions();
+    }
+
+    function calculateCGPA() {
+      let totalCredits = 0;
+      let totalPoints = 0;
+
+      // Fixed subjects
+      for (let i = 1; i <= 11; i++) {
+        const grade = document.getElementById("s" + i).value;
+        const gp = gradePoints[grade];
+        const cr = credits[i-1];
+        totalPoints += gp * cr;
+        totalCredits += cr;
+      }
+
+      // Added subjects
+      const rows = document.querySelectorAll("#subjectTable tr.dynamic");
+      rows.forEach(row => {
+        const cr = parseInt(row.querySelector(".credit").innerText);
+        const grade = row.querySelector("select").value;
+        totalPoints += gradePoints[grade] * cr;
+        totalCredits += cr;
+      });
+
+      let cgpa = (totalPoints / totalCredits).toFixed(2);
+      document.getElementById("result").innerText = "Your CGPA: " + cgpa;
+    }
+
+    function addSubject() {
+      const code = document.getElementById("newCode").value || "NEW";
+      const name = document.getElementById("newName").value || "Custom Subject";
+      const credit = parseInt(document.getElementById("newCredit").value);
+      if (!credit || credit <= 0) {
+        alert("Enter valid credit!");
+        return;
+      }
+
+      const table = document.getElementById("subjectTable");
+      const row = table.insertRow(-1);
+      row.classList.add("dynamic");
+      row.innerHTML = `
+        <td>${code}</td>
+        <td>${name}</td>
+        <td class="credit">${credit}</td>
+        <td>
+          <select>${createGradeOptions()}</select>
+        </td>
+      `;
+
+      // Reset input fields
+      document.getElementById("newCode").value = "";
+      document.getElementById("newName").value = "";
+      document.getElementById("newCredit").value = "";
+    }
+  </script>
+</body>
+</html>
